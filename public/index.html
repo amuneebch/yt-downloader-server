@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grab — YouTube Downloader</title>
+<style>
+  :root {
+    --bg: #0B0E14;
+    --panel: #12161F;
+    --line: #232838;
+    --text: #E7E9EE;
+    --text-dim: #7C8496;
+    --accent: #F5A623;
+    --accent-dim: #8A5E14;
+    --error: #E5484D;
+    --mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(245,166,35,0.05), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(245,166,35,0.04), transparent 40%);
+    color: var(--text);
+    font-family: var(--sans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  .tally {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(245,166,35, 0.6);
+    animation: pulse 2.2s ease-out infinite;
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(245,166,35, 0.45); }
+    70%  { box-shadow: 0 0 0 9px rgba(245,166,35, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(245,166,35, 0); }
+  }
+
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .sub {
+    color: var(--text-dim);
+    font-size: 15px;
+    margin: 0 0 32px;
+    line-height: 1.5;
+  }
+
+  .field {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px;
+    display: flex;
+    gap: 4px;
+    transition: border-color 0.15s ease;
+  }
+
+  .field:focus-within {
+    border-color: var(--accent-dim);
+  }
+
+  .field input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    padding: 14px 12px;
+    min-width: 0;
+  }
+
+  .field input::placeholder {
+    color: #4A5164;
+  }
+
+  button#downloadBtn {
+    background: var(--accent);
+    color: #1A1200;
+    border: none;
+    border-radius: 8px;
+    padding: 0 20px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.05s ease;
+    white-space: nowrap;
+  }
+
+  button#downloadBtn:hover { background: #FFB846; }
+  button#downloadBtn:active { transform: scale(0.98); }
+
+  button#downloadBtn:disabled {
+    background: var(--line);
+    color: var(--text-dim);
+    cursor: not-allowed;
+  }
+
+  .status {
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    min-height: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status.error { color: var(--error); }
+  .status.ok { color: var(--accent); }
+
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    border-top-color: var(--accent);
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .icon { flex-shrink: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tally, .spinner { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="eyebrow"><span class="tally"></span> READY TO CAPTURE</div>
+    <h1>Paste a link.<br>Get the <span>video</span>.</h1>
+    <p class="sub">Drop in a YouTube URL and it downloads straight to your device — no accounts, no extra steps.</p>
+
+    <div class="field">
+      <input
+        type="text"
+        id="urlInput"
+        placeholder="https://www.youtube.com/watch?v=..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="downloadBtn">
+        <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v13"/>
+          <path d="M6 12l6 6 6-6"/>
+          <path d="M5 21h14"/>
+        </svg>
+        Download
+      </button>
+    </div>
+
+    <div class="status" id="status"></div>
+  </div>
+
+<script>
+  const urlInput = document.getElementById('urlInput');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const status = document.getElementById('status');
+
+  const YT_REGEX = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)[\w-]+/i;
+
+  function setStatus(message, type) {
+    status.textContent = message;
+    status.className = 'status' + (type ? ' ' + type : '');
+  }
+
+  function setLoading(isLoading) {
+    downloadBtn.disabled = isLoading;
+    downloadBtn.innerHTML = isLoading
+      ? '<span class="spinner"></span> Fetching…'
+      : `<svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+           <path d="M12 3v13"/><path d="M6 12l6 6 6-6"/><path d="M5 21h14"/>
+         </svg> Download`;
+  }
+
+  async function handleDownload() {
+    const url = urlInput.value.trim();
+
+    if (!url) {
+      setStatus('Paste a YouTube link first.', 'error');
+      return;
+    }
+    if (!YT_REGEX.test(url)) {
+      setStatus('That doesn\'t look like a YouTube link.', 'error');
+      return;
+    }
+
+    setLoading(true);
+    setStatus('Fetching video…');
+
+    try {
+      const res = await fetch(`/api/download?url=${encodeURIComponent(url)}`);
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Something went wrong.');
+      }
+
+      const disposition = res.headers.get('Content-Disposition') || '';
+      const match = disposition.match(/filename="(.+)"/);
+      const filename = match ? match[1] : 'video.mp4';
+
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+
+      setStatus('Downloaded.', 'ok');
+    } catch (err) {
+      setStatus(err.message || 'Download failed.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  downloadBtn.addEventListener('click', handleDownload);
+  urlInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleDownload();
+  });
+</script>
+
+</body>
+</html>
